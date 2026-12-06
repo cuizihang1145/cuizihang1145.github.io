@@ -44,13 +44,13 @@
           "alt": "随机2号"
         },
         {
+          "src": "https://cdn.jsdelivr.net/gh/cuizihang1145/pan@main/albums/suibian_01_mxbbqlo6867l.jpg",
+          "alt": "测试"
+        },
+        {
           "src": "https://picsum.photos/400/400?random=99",
           "alt": "移动端点击左上角徽章 桌面端可鼠标悬停或点击徽章",
           "live": "https://api.kuleu.com/api/MP4_xiaojiejie"
-        },
-        {
-          "src": "https://cdn.jsdelivr.net/gh/cuizihang1145/pan@main/albums/suibian_01_mxbbqlo6867l.jpg",
-          "alt": "屏幕截图(31)"
         }
       ],
       "delete": false

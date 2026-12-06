@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildArticlePage } = require('./render-article.js');
+const { injectSSGPages } = require('./ssg-pages.js');
 
 const ROOT = path.join(__dirname, '..');
 const POST_DIR = path.join(ROOT, 'post');
@@ -26,6 +27,8 @@ function main() {
     built++;
   });
   console.log('SSG 完成：生成 ' + built + ' 个静态文章页 → post/*.html');
+  // 首页/友链/相册：把数据源固化进 HTML（首屏零网络请求）
+  injectSSGPages();
 }
 
 try { main(); } catch (e) { console.error('SSG 构建失败:', e.stack || e.message); process.exit(1); }

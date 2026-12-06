@@ -82,3 +82,16 @@ body.has-site-nav[data-back] > .main-container{padding-top:1.6rem!important}
 .site-nav .sn-pagebtn:hover{color:var(--nav-accent)!important;border-color:var(--nav-accent)!important}
 .site-nav .sn-pagebtn i{font-size:.82rem}
 .site-nav .sn-div{width:1px;height:16px;margin:0 .15rem;background:var(--nav-border);flex-shrink:0}
+
+/* 聚焦/点击态：统一去掉各页遗留的描边与高亮 */
+.site-nav button,.site-nav a,.site-nav .sn-pagebtn,.sn-menu a{
+  outline:none!important;-webkit-tap-highlight-color:transparent!important;-webkit-appearance:none;appearance:none}
+.site-nav button:focus,.site-nav a:focus,.site-nav .sn-pagebtn:focus,
+.site-nav button:active,.site-nav a:active,.site-nav .sn-pagebtn:active,
+.sn-menu a:focus,.sn-menu a:active{
+  outline:none!important;box-shadow:none!important;transform:none!important}
+.site-nav button::-moz-focus-inner{border:0}
+.site-nav .sn-pagebtn:focus-visible,.site-nav .sn-icon:focus-visible,.site-nav .sn-back:focus-visible,.sn-menu a:focus-visible{
+  outline:none!important;box-shadow:0 0 0 2px rgba(107,90,207,.35)!important}
+body.dark .site-nav .sn-pagebtn:focus-visible,body.dark .site-nav .sn-icon:focus-visible,body.dark .site-nav .sn-back:focus-visible,body.dark .sn-menu a:focus-visible{
+  box-shadow:0 0 0 2px rgba(136,204,255,.4)!important}

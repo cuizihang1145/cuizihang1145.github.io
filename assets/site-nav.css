@@ -19,7 +19,7 @@ body.dark{
   --nav-btn-bg:rgba(255,255,255,.06);
 }
 
-.site-nav{position:fixed;inset:0 0 auto 0;height:var(--site-nav-h);z-index:90;
+.site-nav{position:fixed;inset:0 0 auto 0;height:var(--site-nav-h);z-index:90;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
   display:flex;align-items:center;gap:.45rem;padding:0 clamp(.7rem,2.5vw,1.6rem);
   background:var(--nav-bg);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
   border-bottom:1px solid var(--nav-border);box-sizing:border-box}
@@ -60,20 +60,7 @@ body.has-site-nav{padding-top:var(--site-nav-h)}
 .site-nav .sn-back svg{width:15px;height:15px}
 .sn-menu a svg{width:15px;height:15px}
 
-/* ---------- 页面功能按钮：与内容同宽的一条工具行 ---------- */
-.sn-tools{position:fixed;top:calc(var(--site-nav-h) + 6px);
-  left:clamp(.7rem,2.5vw,1.6rem);right:clamp(.7rem,2.5vw,1.6rem);
-  display:flex;align-items:center;justify-content:flex-start;gap:.4rem;z-index:80}
-.sn-tools > *{pointer-events:auto!important}
-.sn-tools button,.sn-tools a{white-space:nowrap!important;width:auto!important;min-width:30px;height:30px;padding:0 .6rem!important;
-  display:inline-flex!important;align-items:center;justify-content:center;gap:.3rem;box-sizing:border-box}
-.sn-tools #settingsBtn::after{content:'设置'}
-.sn-tools #commentBtn::after{content:'评论'}
-.sn-tools #albumSearchBtn::after{content:'搜索'}
-.sn-tools .icon-btn:hover,.sn-tools .settings-btn:hover,.sn-tools .comment-btn:hover{color:var(--nav-accent);border-color:var(--nav-accent)}
-.sn-tools .back-btn,.sn-tools .theme-toggle,.sn-tools #themeToggle{display:none!important}
 
-body.has-site-nav.has-page-tools{padding-top:calc(var(--site-nav-h) + 42px)}
 
 @media (max-width:520px){
   :root{--site-nav-h:50px}
@@ -84,3 +71,14 @@ body.has-site-nav.has-page-tools{padding-top:calc(var(--site-nav-h) + 42px)}
 /* 子页面容器上间距收窄：栏与工具行已占据原有位置 */
 body.has-site-nav[data-back] > .container,
 body.has-site-nav[data-back] > .main-container{padding-top:1.6rem!important}
+
+/* 滚动收起 */
+.site-nav.nav-hidden{transform:translateY(-100%);box-shadow:none}
+/* 页面按钮并入栏内后统一外观（覆盖各页自带样式） */
+.site-nav .sn-pagebtn{width:32px!important;height:32px!important;min-width:0!important;padding:0!important;margin:0!important;
+  display:inline-flex!important;align-items:center;justify-content:center!important;
+  border-radius:8px!important;border:1px solid var(--nav-border)!important;background:var(--nav-btn-bg)!important;
+  color:var(--nav-muted)!important;font-size:.82rem!important;line-height:1!important;cursor:pointer;box-shadow:none!important}
+.site-nav .sn-pagebtn:hover{color:var(--nav-accent)!important;border-color:var(--nav-accent)!important}
+.site-nav .sn-pagebtn i{font-size:.82rem}
+.site-nav .sn-div{width:1px;height:16px;margin:0 .15rem;background:var(--nav-border);flex-shrink:0}

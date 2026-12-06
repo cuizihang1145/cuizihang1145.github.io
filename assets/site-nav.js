@@ -94,8 +94,8 @@
   document.querySelectorAll('.top-buttons .back-btn, .top-bar .back-btn, .top-buttons .backButton, .top-bar .backButton').forEach(forceHide);
   document.querySelectorAll('body > a.back-btn, body > div > a.back-btn').forEach(forceHide);
 
-  /* 把页面剩下的功能性按钮（设置/评论/搜索等）搬到顶部栏下方一条与内容同宽的工具行 */
-  (function relocateTools() {
+  /* 把页面剩下的功能性按钮并入顶部栏右侧，统一成栏内按钮样式 */
+  (function mergePageButtons() {
     var bar = document.querySelector('.top-buttons') || document.querySelector('.top-bar');
     if (!bar) return;
     var keep = [];
@@ -104,13 +104,17 @@
       if (cs.display === 'none' || el.style.display === 'none') return;
       keep.push(el);
     });
-    if (!keep.length) { bar.remove(); return; }
-    var tools = document.createElement('div');
-    tools.className = 'sn-tools';
-    keep.forEach(function (el) { tools.appendChild(el); });
-    nav.parentNode.insertBefore(tools, nav.nextSibling);
     bar.remove();
-    body.classList.add('has-page-tools');
+    if (!keep.length) return;
+    var right = nav.querySelector('.sn-right');
+    var div = document.createElement('span');
+    div.className = 'sn-div';
+    right.insertBefore(div, right.firstChild);
+    keep.reverse().forEach(function (el) {
+      el.classList.add('sn-icon');
+      el.classList.add('sn-pagebtn');
+      right.insertBefore(el, div);
+    });
   })();
 
   var themeBtn = nav.querySelector('#snTheme');
@@ -146,4 +150,29 @@
     if (!menu.contains(e.target) && e.target !== menuBtn) close();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+
+  /* 向下滚动收起顶部栏，向上滚动或回到顶部时展开 */
+  var lastY = window.scrollY || 0;
+  var hidden = false;
+  var ticking = false;
+  function apply(down) {
+    if (down === hidden) return;
+    hidden = down;
+    nav.classList.toggle('nav-hidden', hidden);
+    if (hidden) close();
+  }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var y = window.scrollY || 0;
+      if (menu.classList.contains('open')) { apply(false); lastY = y; ticking = false; return; }
+      if (y <= 40) apply(false);
+      else if (y > lastY + 4) apply(true);
+      else if (y < lastY - 4) apply(false);
+      lastY = y;
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
 })();

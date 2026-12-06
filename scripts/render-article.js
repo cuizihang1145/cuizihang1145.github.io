@@ -135,10 +135,17 @@ function buildArticlePage(template, article, id) {
       }).join('') + '</div>'
     : '';
 
+  const coverHtml = article.cover
+    ? '<div class="detail-cover"><img src="' + escapeHtml(article.cover) + '" alt="" loading="lazy"></div>'
+    : '';
+  const emojiHtml = article.emoji
+    ? '<span class="detail-emoji">' + escapeHtml(article.emoji) + '</span>'
+    : '';
   const detailHtml =
     '<div class="article-detail">' +
+      coverHtml +
       '<h1 class="detail-title">' + buildAnimatedTitle(title) + '</h1>' +
-      '<span class="detail-date">' + metaHtml + '</span>' +
+      '<span class="detail-date">' + metaHtml + '</span>' + emojiHtml +
       tagsHtml +
       '<hr class="detail-divider">' +
       '<div class="detail-content markdown-body" id="detailContent">' + bodyHtml + '</div>' +
@@ -158,6 +165,8 @@ function buildArticlePage(template, article, id) {
     id: id, title: title, date: date, tags: tags,
     content: isEncrypted ? '' : (article.content || ''),
     encrypted: isEncrypted ? true : false,
+    cover: article.cover || '',
+    emoji: article.emoji || '',
     enc: isEncrypted ? article.enc : null
   };
   const marker = '<script src="/assets/markdown/markdown.js"></script>';

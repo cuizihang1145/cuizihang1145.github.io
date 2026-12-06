@@ -95,3 +95,18 @@ body.has-site-nav[data-back] > .main-container{padding-top:1.6rem!important}
   outline:none!important;box-shadow:0 0 0 2px rgba(107,90,207,.35)!important}
 body.dark .site-nav .sn-pagebtn:focus-visible,body.dark .site-nav .sn-icon:focus-visible,body.dark .site-nav .sn-back:focus-visible,body.dark .sn-menu a:focus-visible{
   box-shadow:0 0 0 2px rgba(136,204,255,.4)!important}
+
+/* 栏内页面按钮：禁用旋转/缩放等位移动效（相册 .icon-btn:hover 会 rotate 15deg） */
+.site-nav .sn-pagebtn,
+.site-nav .sn-pagebtn:hover,
+.site-nav .sn-pagebtn:active,
+.site-nav .sn-pagebtn:focus,
+.site-nav .sn-pagebtn.active,
+.site-nav .sn-pagebtn.open{
+  transform:none!important;
+  transition:color .2s ease,border-color .2s ease,background .2s ease!important}
+.site-nav .sn-pagebtn i,
+.site-nav .sn-pagebtn svg,
+.site-nav .sn-pagebtn:hover i,
+.site-nav .sn-pagebtn.active i{
+  transform:none!important;transition:none!important}

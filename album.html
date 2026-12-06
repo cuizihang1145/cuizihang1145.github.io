@@ -432,8 +432,9 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261206b">
 </head>
-<body>
+<body data-page="album" data-back>
 <div class="bg-glow"></div>
 <div class="glow-soft"></div>
 <div class="glow-soft-2"></div>
@@ -798,5 +799,6 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
 <script>
 fetch('/assets/footer.html').then(function(res){if(!res.ok)throw new Error('加载失败');return res.text();}).then(function(html){document.getElementById('footer-root').innerHTML=html;}).catch(function(){});
 </script>
+  <script src="/assets/site-nav.js?v=20261206b"></script>
 </body>
 </html>

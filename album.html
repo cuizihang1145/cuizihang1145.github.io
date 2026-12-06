@@ -632,10 +632,11 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
         <div class="pwd-icon"><i class="fas fa-lock"></i></div>
         <div class="pwd-title">输入密码</div>
         <div class="pwd-sub" id="pwdSub">这个相册是加密的</div>
-        <div class="pwd-rows" id="pwdRows"></div>
+        <input type="password" class="pwd-input" id="pwdInput" placeholder="输入密码" autocomplete="off">
         <div class="pwd-error" id="pwdError"></div>
         <div class="pwd-actions">
             <button class="pwd-cancel" id="pwdCancel">关闭</button>
+            <button class="pwd-confirm" id="pwdConfirm" type="button">解锁全部</button>
         </div>
     </div>
 </div>
@@ -716,7 +717,7 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
     var detailBlobUrls = [], pendingAlbum = null, pendingDownload = null, isScrollingToTop = false;
     var walineInstance = null, walinePath = null, walineReqId = 0;
     var supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var mainContainer = document.getElementById('mainContainer'), listView = document.getElementById('listView'), detailView = document.getElementById('detailView'), gridEl = document.getElementById('albumGrid'), searchBar = document.getElementById('searchBar'), searchInput = document.getElementById('searchInput'), clearBtn = document.getElementById('clearBtn'), statsRow = document.getElementById('statsRow'), statsText = document.getElementById('statsText'), detailBack = document.getElementById('detailBack'), detailTitle = document.getElementById('detailTitle'), detailDesc = document.getElementById('detailDesc'), detailMeta = document.getElementById('detailMeta'), photoGrid = document.getElementById('photoGrid'), settingsBtn = document.getElementById('settingsBtn'), settingsOverlay = document.getElementById('settingsOverlay'), settingsClose = document.getElementById('settingsClose'), settingsReset = document.getElementById('settingsReset'), liveDlOverlay = document.getElementById('liveDlOverlay'), liveDlCover = document.getElementById('liveDlCover'), liveDlLive = document.getElementById('liveDlLive'), liveDlCancel = document.getElementById('liveDlCancel'), backToTopBtn = document.getElementById('backToTopBtn'), pwdOverlay = document.getElementById('pwdOverlay'), pwdBox = document.getElementById('pwdBox'), pwdRows = document.getElementById('pwdRows'), pwdError = document.getElementById('pwdError'), pwdSub = document.getElementById('pwdSub'), pwdCancel = document.getElementById('pwdCancel'), topBackBtn = document.getElementById('topBackBtn'), confirmOverlay = document.getElementById('confirmOverlay'), confirmCancel = document.getElementById('confirmCancel'), confirmOk = document.getElementById('confirmOk');
+    var mainContainer = document.getElementById('mainContainer'), listView = document.getElementById('listView'), detailView = document.getElementById('detailView'), gridEl = document.getElementById('albumGrid'), searchBar = document.getElementById('searchBar'), searchInput = document.getElementById('searchInput'), clearBtn = document.getElementById('clearBtn'), statsRow = document.getElementById('statsRow'), statsText = document.getElementById('statsText'), detailBack = document.getElementById('detailBack'), detailTitle = document.getElementById('detailTitle'), detailDesc = document.getElementById('detailDesc'), detailMeta = document.getElementById('detailMeta'), photoGrid = document.getElementById('photoGrid'), settingsBtn = document.getElementById('settingsBtn'), settingsOverlay = document.getElementById('settingsOverlay'), settingsClose = document.getElementById('settingsClose'), settingsReset = document.getElementById('settingsReset'), liveDlOverlay = document.getElementById('liveDlOverlay'), liveDlCover = document.getElementById('liveDlCover'), liveDlLive = document.getElementById('liveDlLive'), liveDlCancel = document.getElementById('liveDlCancel'), backToTopBtn = document.getElementById('backToTopBtn'), pwdOverlay = document.getElementById('pwdOverlay'), pwdBox = document.getElementById('pwdBox'), pwdInput = document.getElementById('pwdInput'), pwdConfirm = document.getElementById('pwdConfirm'), pwdError = document.getElementById('pwdError'), pwdSub = document.getElementById('pwdSub'), pwdCancel = document.getElementById('pwdCancel'), topBackBtn = document.getElementById('topBackBtn'), confirmOverlay = document.getElementById('confirmOverlay'), confirmCancel = document.getElementById('confirmCancel'), confirmOk = document.getElementById('confirmOk');
     var themeToggle = document.getElementById('themeToggle'), themeIcon = document.getElementById('themeIcon');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     var currentTheme = localStorage.getItem('ks-theme') || (prefersDark ? 'dark' : 'light');
@@ -799,55 +800,40 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
     }
     function setHash(hash){ isNavigating=true; if(hash) location.hash=hash; else history.replaceState(null,'',location.pathname+location.search); setTimeout(function(){ isNavigating=false; },50); }
     function openAlbumDetail(album){ listScrollY=window.scrollY||window.pageYOffset||0; if(album.encrypted){ pendingAlbum=album; pwdSub.textContent='「'+(album.title||'相册')+'」需要密码'; openPwd(); return; } if(!album.images||album.images.length===0){ showToast('这个相册还没有图片','fa-image'); return; } if(location.hash!=='#album='+encodeURIComponent(album.id)) setHash('#album='+encodeURIComponent(album.id)); currentAlbum=album; renderDetailView(album); }
-    function partLabel(p){ return ({images:'图片',meta:'文字信息',cover:'封面',title:'标题',content:'正文'})[p]||p; }
-    function renderPwdRows(){
-      var box=document.getElementById('pwdRows');if(!box)return;
-      var album=pendingAlbum,parts=album&&(album._pendingParts||album.encParts);
-      if(!parts||!Object.keys(parts).length){box.innerHTML='';return;}
-      box.innerHTML=Object.keys(parts).map(function(n){
-        return '<div class="pwd-row" data-part="'+n+'">'
-          +'<div class="pwd-row-head"><span>'+partLabel(n)+'</span><span class="pwd-row-badge">待解锁</span></div>'
-          +'<div class="pwd-row-inputline"><input type="password" class="pwd-row-input" data-part="'+n+'" placeholder="'+partLabel(n)+'密码" autocomplete="off">'
-          +'<button type="button" class="pwd-row-btn" data-part="'+n+'">解锁</button></div>'
-          +'<div class="pwd-row-msg"></div></div>';
-      }).join('');
-      var first=box.querySelector('.pwd-row-input');if(first)setTimeout(function(){first.focus();},100);
+    function openPwd(){
+      pwdOverlay.classList.add('active');pwdError.textContent='';
+      if(pwdInput){pwdInput.value='';pwdInput.classList.remove('error');setTimeout(function(){pwdInput.focus();},100);}
+      if(pwdConfirm){pwdConfirm.disabled=false;pwdConfirm.textContent='解锁全部';}
     }
-    function openPwd(){ renderPwdRows(); pwdOverlay.classList.add('active'); pwdError.textContent=''; }
-    function closePwd(){ pwdOverlay.classList.remove('active'); pwdError.textContent=''; pendingAlbum=null; }
-    async function unlockOne(part){
+    function closePwd(){ pwdOverlay.classList.remove('active');pwdError.textContent='';pendingAlbum=null; }
+    async function unlockAll(){
       if(!pendingAlbum)return;
       var album=pendingAlbum,parts=album._pendingParts||album.encParts;
-      if(!parts||!parts[part])return;
-      var row=document.querySelector('.pwd-row[data-part="'+part+'"]');if(!row)return;
-      var input=row.querySelector('.pwd-row-input'),btn=row.querySelector('.pwd-row-btn'),msg=row.querySelector('.pwd-row-msg');
-      var pwd=input.value;msg.textContent='';
-      if(!pwd){ msg.textContent='请输入密码'; input.classList.add('error'); return; }
-      input.classList.remove('error');btn.disabled=true;btn.textContent='解密中...';
+      if(!parts||!Object.keys(parts).length)return;
+      var pwd=pwdInput?pwdInput.value:'';
+      if(!pwd){pwdError.textContent='请输入密码';if(pwdInput)pwdInput.classList.add('error');return;}
+      if(pwdInput)pwdInput.classList.remove('error');pwdError.textContent='';
+      if(pwdConfirm){pwdConfirm.disabled=true;pwdConfirm.textContent='解密中...';}
       try{
         var data=album._decryptedData||{images:album.images||[],desc:album.desc||'',tags:album.tags||[],date:album.date||'',location:album.location||'',cover:album.cover||'',title:album.title||'无标题'};
-        var r=await decryptRawPart(parts[part],pwd),val=r.text;
-        if(part==='images'){ data.images=JSON.parse(val); currentKey=r.key; }
-        else if(part==='meta'){ var m=JSON.parse(val); data.desc=m.desc||'';data.tags=m.tags||[];data.date=m.date||'';data.location=m.location||''; }
-        else if(part==='cover') data.cover=val;
-        else if(part==='title') data.title=val;
-        album._decryptedData=data;
-        delete parts[part];
-        row.classList.add('unlocked');row.querySelector('.pwd-row-badge').textContent='已解锁';
-        btn.textContent='已解锁';input.disabled=true;
-        renderGrid();
-        var remain=Object.keys(parts);
-        if(!remain.length){
-          delete album._pendingParts;
-          currentAlbum=album;closePwd();
-          if(location.hash!=='#album='+encodeURIComponent(album.id)) setHash('#album='+encodeURIComponent(album.id));
-          renderEncryptedDetailView(album,data,!!album.encParts&&!!album.encParts.images,album.encParts);
-          showToast('解锁成功','fa-check-circle');
+        var names=Object.keys(parts);
+        for(var i=0;i<names.length;i++){
+          var part=names[i],r=await decryptRawPart(parts[part],pwd),val=r.text;
+          if(part==='images'){ data.images=JSON.parse(val); currentKey=r.key; }
+          else if(part==='meta'){ var m=JSON.parse(val); data.desc=m.desc||'';data.tags=m.tags||[];data.date=m.date||'';data.location=m.location||''; }
+          else if(part==='cover') data.cover=val;
+          else if(part==='title') data.title=val;
         }
+        album._decryptedData=data;
+        delete album._pendingParts;
+        currentAlbum=album;closePwd();
+        if(location.hash!=='#album='+encodeURIComponent(album.id)) setHash('#album='+encodeURIComponent(album.id));
+        renderEncryptedDetailView(album,data,!!album.encParts&&!!album.encParts.images,album.encParts);
+        showToast('解锁成功','fa-check-circle');
       }catch(e){
-        console.error('解密失败',e);msg.textContent='密码错误';input.classList.add('error');
+        console.error('解密失败',e);pwdError.textContent='密码错误';if(pwdInput)pwdInput.classList.add('error');
         pwdBox.classList.remove('shake');void pwdBox.offsetWidth;pwdBox.classList.add('shake');
-        btn.disabled=false;btn.textContent='解锁';
+        if(pwdConfirm){pwdConfirm.disabled=false;pwdConfirm.textContent='解锁全部';}
       }
     }
     function renderDetailView(album){ var meta='<span><i class="fas fa-user"></i> '+escapeHtml(album.user||'ks')+'</span>'; if(album.date) meta+='<span><i class="fas fa-calendar"></i> '+escapeHtml(album.date)+'</span>'; if(album.location) meta+='<span><i class="fas fa-location-dot"></i> '+escapeHtml(album.location)+'</span>'; meta+='<span><i class="fas fa-image"></i> '+album.images.length+' 张</span>'; var dh=album.desc?renderMd(album.desc):'',th=''; if(album.tags&&album.tags.length>0){ th='<div class="detail-tags">'; album.tags.forEach(function(tag){ th+='<span class="detail-tag" data-tag="'+escapeHtml(tag)+'"><i class="fas fa-tag"></i> '+escapeHtml(tag)+'</span>'; }); th+='</div>'; } buildDetailPage(album.title||'无标题',dh+th,meta,album.images,false); }
@@ -882,8 +868,8 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
     function handleRoute(){ if(isNavigating) return; var match=location.hash.match(/^#album=([^&]+)/); if(match){ var id=decodeURIComponent(match[1]),album=allAlbums.find(function(a){ return a.id===id; }); if(album&&!album.encrypted){ currentAlbum=album; renderDetailView(album); return; } if(album&&album.encrypted){ pendingAlbum=album; pwdSub.textContent='「'+(album.title||'相册')+'」需要密码'; openPwd(); return; } } if(detailView.classList.contains('active')){ detailView.classList.remove('active'); listView.classList.remove('hidden'); currentAlbum=null; currentKey=null; photoGrid.innerHTML=''; revokeDetailBlobs(); document.body.classList.remove('detail-active'); document.body.classList.remove('hide-top-back'); pendingRestoreScroll=true; restoreListScroll(); updateScrollUI(); } }
     detailBack.addEventListener('click',closeDetail);
     pwdCancel.addEventListener('click',closePwd);
-    pwdRows.addEventListener('click',function(e){ var b=e.target.closest('.pwd-row-btn'); if(b)unlockOne(b.dataset.part); });
-    pwdRows.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pwd-row-input'))unlockOne(e.target.dataset.part); });
+    pwdConfirm.addEventListener('click',unlockAll);
+    pwdInput.addEventListener('keydown',function(e){ if(e.key==='Enter')unlockAll(); });
     pwdOverlay.addEventListener('click',function(e){ if(e.target===pwdOverlay) closePwd(); });
     clearBtn.addEventListener('click',function(){ searchInput.value=''; searchBar.classList.remove('has-value'); applyFilter(''); searchInput.focus(); });
     var searchTimer=null;

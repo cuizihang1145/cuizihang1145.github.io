@@ -104,6 +104,10 @@ function buildArticlePage(template, article, id) {
   const wordCount = countWords(content);
   const displayWord = formatWordCount(wordCount);
   const displayTime = formatReadTime(calculateReadTime(wordCount));
+  // 加密文章未解锁时不该显示字数/阅读时间（否则是 "114514 分钟 · 没有字哦"）
+  const metaHtml = isEncrypted
+    ? (date ? escapeHtml(date) + '  ·  ' : '') + '<i class="fas fa-lock"></i> 加密内容'
+    : (date ? escapeHtml(date) + '  ·  ' : '') + displayTime + ' · ' + displayWord;
   const plain = markdownToPlainText(content).replace(/\s+/g, ' ').trim();
   const description = Array.from(plain).slice(0, 80).join('');
 
@@ -116,7 +120,7 @@ function buildArticlePage(template, article, id) {
   const detailHtml =
     '<div class="article-detail">' +
       '<h1 class="detail-title">' + buildAnimatedTitle(title) + '</h1>' +
-      '<span class="detail-date">' + (date ? escapeHtml(date) + '  ·  ' : '') + displayTime + ' · ' + displayWord + '</span>' +
+      '<span class="detail-date">' + metaHtml + '</span>' +
       tagsHtml +
       '<hr class="detail-divider">' +
       '<div class="detail-content markdown-body" id="detailContent">' + bodyHtml + '</div>' +

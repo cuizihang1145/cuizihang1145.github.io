@@ -136,7 +136,7 @@ function buildArticlePage(template, article, id) {
     : '';
 
   const coverHtml = article.cover
-    ? '<div class="detail-cover"><img src="' + escapeHtml(article.cover) + '" alt="" loading="lazy"></div>'
+    ? '<div class="detail-cover"><span class="cover-skeleton"></span><img src="' + escapeHtml(article.cover) + '" alt="" loading="lazy"></div>'
     : '';
   const emojiHtml = article.emoji
     ? '<span class="detail-emoji">' + escapeHtml(article.emoji) + '</span>'

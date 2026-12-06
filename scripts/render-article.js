@@ -109,42 +109,51 @@ function safeJsonForScript(obj) {
 }
 
 function buildArticlePage(template, article, id) {
-  const isEncrypted = article.encrypted === true && article.enc && article.enc.payload;
-  const content = isEncrypted ? '' : (article.content || '（暂无内容）');
-  const title = article.title || '无标题';
+  const parts = article.encParts && Object.keys(article.encParts).length ? article.encParts : null;
+  const isEncrypted = !!parts || (article.encrypted === true && article.enc && article.enc.payload);
+  const contentLocked = isEncrypted && !(parts && !parts.content);
+  const metaLocked = !!(parts && parts.meta);
+  const coverLocked = !!(parts && parts.cover);
+  const content = contentLocked ? '' : (article.content || '（暂无内容）');
+  const title = metaLocked ? '🔒 已加密标题' : (article.title || '无标题');
   const date = article.date || '';
   const tags = Array.isArray(article.tags) ? article.tags : [];
 
   // 加密文章只渲染锁屏占位，正文密文放 data 属性，密码不落前端
-  const bodyHtml = isEncrypted
-    ? '<div class="article-locked" id="articleLocked"><div class="locked-icon"><i class="fas fa-lock"></i></div><div class="locked-title">这篇文章已加密</div><div class="locked-desc">输入正确密码即可解锁阅读完整内容</div><button class="locked-unlock-btn" id="lockedUnlockBtn" type="button"><i class="fas fa-key"></i> 输入密码</button></div>'
-    : renderMarkdown(content, { html: false });
+  const lockHtml = '<div class="article-locked" id="articleLocked"><div class="locked-icon"><i class="fas fa-lock"></i></div><div class="locked-title">这篇文章已加密</div><div class="locked-desc">输入正确密码即可解锁阅读完整内容</div><button class="locked-unlock-btn" id="lockedUnlockBtn" type="button"><i class="fas fa-key"></i> 输入密码</button></div>';
+  const partialHtml = parts ? ('<div class="article-locked partial" id="articleLocked"><div class="locked-desc">这篇文章有部分内容被加密（' + Object.keys(parts).map(function (k) { return ({ content: '正文', summary: '简介', cover: '封面', meta: '标题/标签' })[k] || k; }).join('、') + '）</div><button class="locked-unlock-btn" id="lockedUnlockBtn" type="button"><i class="fas fa-key"></i> 输入密码解锁</button></div>') : '';
+  const bodyHtml = contentLocked ? lockHtml : ((parts ? partialHtml : '') + renderMarkdown(content, { html: false }));
   const wordCount = countWords(content);
   const displayWord = formatWordCount(wordCount);
   const displayTime = formatReadTime(calculateReadTime(wordCount));
   // 加密文章未解锁时不该显示字数/阅读时间（否则是 "114514 分钟 · 没有字哦"）
-  const metaHtml = isEncrypted
+  const metaHtml = contentLocked
     ? (date ? escapeHtml(date) + '  ·  ' : '') + '<i class="fas fa-lock"></i> 加密内容'
     : (date ? escapeHtml(date) + '  ·  ' : '') + displayTime + ' · ' + displayWord;
   const plain = markdownToPlainText(content).replace(/\s+/g, ' ').trim();
-  const description = Array.from(plain).slice(0, 80).join('');
+  const publicSummary = (parts && parts.summary) ? '' : (article.summary || '');
+  const description = Array.from((publicSummary || plain)).slice(0, 80).join('');
 
-  const tagsHtml = tags.length
-    ? '<div class="detail-tags">' + tags.map(function (tag) {
-        return '<span class="tag" data-tag="' + escapeHtml(tag) + '"><i class="fas fa-tag"></i> ' + escapeHtml(tag) + '</span>';
-      }).join('') + '</div>'
-    : '';
+  const tagsHtml = metaLocked
+    ? '<div class="detail-tags locked-part" data-locked-part="meta"><i class="fas fa-lock"></i> 标签已加密</div>'
+    : (tags.length
+      ? '<div class="detail-tags">' + tags.map(function (tag) {
+          return '<span class="tag" data-tag="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</span>';
+        }).join('') + '</div>'
+      : '');
 
-  const coverHtml = article.cover
-    ? '<div class="detail-cover"><span class="cover-skeleton"></span><img src="' + escapeHtml(article.cover) + '" alt="" loading="lazy"></div>'
-    : '';
+  const coverHtml = coverLocked
+    ? '<div class="detail-cover locked-part" data-locked-part="cover"><i class="fas fa-lock"></i> 封面已加密</div>'
+    : (article.cover
+      ? '<div class="detail-cover"><span class="cover-skeleton"></span><img src="' + escapeHtml(article.cover) + '" alt="" loading="lazy"></div>'
+      : '');
   const emojiHtml = article.emoji
     ? '<span class="detail-emoji">' + escapeHtml(article.emoji) + '</span>'
     : '';
   const detailHtml =
     '<div class="article-detail">' +
       coverHtml +
-      '<h1 class="detail-title">' + buildAnimatedTitle(title) + '</h1>' +
+    '<h1 class="detail-title' + (metaLocked ? ' locked-part' : '') + '"' + (metaLocked ? ' data-locked-part="meta"' : '') + '>' + buildAnimatedTitle(title) + '</h1>' +
       '<span class="detail-date">' + metaHtml + '</span>' + emojiHtml +
       tagsHtml +
       '<hr class="detail-divider">' +
@@ -167,7 +176,9 @@ function buildArticlePage(template, article, id) {
     encrypted: isEncrypted ? true : false,
     cover: article.cover || '',
     emoji: article.emoji || '',
-    enc: isEncrypted ? article.enc : null
+    enc: isEncrypted ? (parts && parts.content ? parts.content : article.enc) : null,
+    encParts: parts || null,
+    encMode: article.encMode || 'same'
   };
   const marker = '<script src="/assets/markdown/markdown.js"></script>';
   const inject = '<script>window.__SSR_ARTICLE__=' + safeJsonForScript(ssrData) + ';</script>';

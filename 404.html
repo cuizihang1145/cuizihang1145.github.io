@@ -583,7 +583,7 @@
 
     <script>
         function replaceAndGoHome() {
-            history.replaceState(null, '', 'index.html');
+            history.replaceState(null, '', '/');
             location.reload();
         }
 
@@ -609,7 +609,7 @@
         else if (parts.length === 1 && parts[0] === 'post') {
             const id = params.get('id');
             if (id && isNumeric(id)) {
-                redirectTarget = '/post/' + id;
+                redirectTarget = '/post/' + id + '.html';
             }
         }
         else if (parts.length === 2 && parts[0] === 'shuoshuo' && isNumeric(parts[1])) {

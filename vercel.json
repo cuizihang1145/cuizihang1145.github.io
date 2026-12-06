@@ -172,7 +172,7 @@
     },
     {
       "source": "/article.html",
-      "destination": "/index.html",
+      "destination": "/",
       "permanent": false
     }
   ],

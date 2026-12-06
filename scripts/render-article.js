@@ -1,0 +1,140 @@
+// 文章静态页渲染核心：构建时用 markdown.js（upkram-all.js）预渲染正文，
+// 浏览器只调 hydrateMarkdown() 绑交互。
+const fs = require('fs');
+const path = require('path');
+const { renderMarkdown, markdownToPlainText } = require('../assets/markdown/markdown.js');
+
+function escapeHtml(text) {
+  if (text === null || text === undefined) return '';
+  return String(text).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+}
+
+// 与前端 countWords 同口径
+function stripMarkdownForPlain(md) {
+  if (!md) return '';
+  var lines = md.split('\n'), out = [], skipDepth = 0, inHei = false;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    var m = line.match(/^[ \t]*:::([a-z]+)/);
+    if (skipDepth > 0) {
+      if (m) skipDepth++;
+      else if (/^[ \t]*:::[ \t]*$/.test(line)) skipDepth--;
+      continue;
+    }
+    if (m && (m[1] === 'chat' || m[1] === 'users' || m[1] === 'link')) { skipDepth = 1; continue; }
+    if (/^[ \t]*::hei[ \t]*$/.test(line)) { inHei = true; continue; }
+    if (inHei && /^[ \t]*::[ \t]*$/.test(line)) { inHei = false; continue; }
+    out.push(line);
+  }
+  md = out.join('\n');
+  md = md.replace(/^[ \t]*:::[a-z]+\+?[^\n]*$/gm, '');
+  md = md.replace(/^[ \t]*:::[ \t]*$/gm, '');
+  md = md.replace(/::hei[ \t]+([\s\S]*?)[ \t]*::(?!:)/g, '$1');
+  md = md.replace(/```[\s\S]*?```/g, '');
+  md = md.replace(/`([^`]+)`/g, '$1');
+  md = md.replace(/!video\[[^\]]*\]\([^)]*\)/g, '');
+  md = md.replace(/!audio\[[^\]]*\]\([^)]*\)/g, '');
+  md = md.replace(/!\[[^\]]*\]\([^)]*\)/g, '');
+  md = md.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  md = md.replace(/^\[\^[^\]]+\]:\s*.*$/gm, '');
+  md = md.replace(/\[\^[^\]]+\]/g, '');
+  md = md.replace(/^[ \t]*\[\[toc\]\][ \t]*$/gim, '');
+  md = md.replace(/==([^=]+)==/g, '$1');
+  md = md.replace(/\*\*(.*?)\*\*/g, '$1');
+  md = md.replace(/\*([^*]+)\*/g, '$1');
+  md = md.replace(/~~(.*?)~~/g, '$1');
+  md = md.replace(/\^([^\^]+)\^/g, '$1');
+  md = md.replace(/~([^~]+)~/g, '$1');
+  md = md.replace(/^#{1,6}\s+/gm, '');
+  md = md.replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, '');
+  md = md.replace(/^\s*[-*+]\s+/gm, '');
+  md = md.replace(/^\s*\d+\.\s+/gm, '');
+  md = md.replace(/^(>[ \t]*)+/gm, '');
+  md = md.replace(/^[ \t]*(-{3,}|\*{3,}|_{3,})[ \t]*$/gm, '');
+  md = md.replace(/^[ \t]*\|[\s\-:|]+\|[ \t]*$/gm, '');
+  md = md.replace(/^[ \t]*\|(.+)\|[ \t]*$/gm, function (_, c) { return c.replace(/\|/g, ' '); });
+  md = md.replace(/^:\s+/gm, '');
+  return md;
+}
+function countWords(markdown) {
+  if (!markdown) return 0;
+  return stripMarkdownForPlain(markdown).replace(/\s+/g, ' ').trim().length;
+}
+function calculateReadTime(wordCount) {
+  if (wordCount === 0) return 114514;
+  const minutes = Math.ceil(wordCount / 300);
+  return minutes < 1 ? 1 : minutes;
+}
+function formatWordCount(count) { return count === 0 ? '没有字哦' : count + ' 字'; }
+function formatReadTime(minutes) { return minutes === 114514 ? '114514 分钟' : '大约 ' + minutes + ' 分钟'; }
+
+function safeJsonForScript(obj) {
+  return JSON.stringify(obj)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function buildArticlePage(template, article, id) {
+  const isEncrypted = article.encrypted === true && article.enc && article.enc.payload;
+  const content = isEncrypted ? '' : (article.content || '（暂无内容）');
+  const title = article.title || '无标题';
+  const date = article.date || '';
+  const tags = Array.isArray(article.tags) ? article.tags : [];
+
+  // 加密文章只渲染锁屏占位，正文密文放 data 属性，密码不落前端
+  const bodyHtml = isEncrypted
+    ? '<div class="article-locked" id="articleLocked"><div class="locked-icon"><i class="fas fa-lock"></i></div><div class="locked-title">这篇文章已加密</div><div class="locked-desc">输入正确密码即可解锁阅读完整内容</div><button class="locked-unlock-btn" id="lockedUnlockBtn" type="button"><i class="fas fa-key"></i> 输入密码</button></div>'
+    : renderMarkdown(content, { html: false });
+  const wordCount = countWords(content);
+  const displayWord = formatWordCount(wordCount);
+  const displayTime = formatReadTime(calculateReadTime(wordCount));
+  const plain = markdownToPlainText(content).replace(/\s+/g, ' ').trim();
+  const description = Array.from(plain).slice(0, 80).join('');
+
+  const tagsHtml = tags.length
+    ? '<div class="detail-tags">' + tags.map(function (tag) {
+        return '<span class="tag" data-tag="' + escapeHtml(tag) + '"><i class="fas fa-tag"></i> ' + escapeHtml(tag) + '</span>';
+      }).join('') + '</div>'
+    : '';
+
+  const detailHtml =
+    '<div class="article-detail">' +
+      '<h1 class="detail-title">' + escapeHtml(title) + '</h1>' +
+      '<span class="detail-date">' + (date ? escapeHtml(date) + '  ·  ' : '') + displayTime + ' · ' + displayWord + '</span>' +
+      tagsHtml +
+      '<hr class="detail-divider">' +
+      '<div class="detail-content markdown-body" id="detailContent">' + bodyHtml + '</div>' +
+      '<div class="article-nav" id="articleNav"></div>' +
+    '</div>';
+
+  let html = template;
+  const start = html.indexOf('<div id="appContent">');
+  const end = html.indexOf('<div id="waline-comments">', start);
+  if (start < 0 || end < 0) throw new Error('article.template.html 模板结构异常');
+  html = html.slice(0, start) + '<div id="appContent">' + detailHtml + '</div>' + html.slice(end);
+
+  const ssrData = {
+    id: id, title: title, date: date, tags: tags,
+    content: isEncrypted ? '' : (article.content || ''),
+    encrypted: isEncrypted ? true : false,
+    enc: isEncrypted ? article.enc : null
+  };
+  const marker = '<script src="/assets/markdown/markdown.js"></script>';
+  const inject = '<script>window.__SSR_ARTICLE__=' + safeJsonForScript(ssrData) + ';</script>';
+  if (html.indexOf(marker) < 0) throw new Error('article.template.html 缺少 markdown.js 引用');
+  html = html.replace(marker, inject + marker);
+
+  html = html.replace('<title>文章详情 · ks</title>', '<title>' + escapeHtml(title) + ' · ks</title>');
+  html = html.replace(
+    '<meta name="description" content="ks 的个人博客文章详情页" />',
+    '<meta name="description" content="' + escapeHtml(description) + '" />'
+  );
+  // 静态页 canonical 指向自身，利于 SEO
+  html = html.replace('</head>', '<link rel="canonical" href="https://www.cuizi.top/post/' + id + '.html" /></head>');
+  return html;
+}
+
+module.exports = { buildArticlePage, escapeHtml };

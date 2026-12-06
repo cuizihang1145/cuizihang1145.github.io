@@ -601,15 +601,15 @@
         let redirectTarget = null;
 
         if (parts.length === 2 && parts[0] === 'article' && isNumeric(parts[1])) {
-            redirectTarget = '/article.html?id=' + parts[1];
+            redirectTarget = '/post/' + parts[1] + '.html';
         }
         else if (parts.length === 2 && parts[0] === 'post' && isNumeric(parts[1])) {
-            redirectTarget = '/article.html?id=' + parts[1];
+            redirectTarget = '/post/' + parts[1] + '.html';
         }
         else if (parts.length === 1 && parts[0] === 'post') {
             const id = params.get('id');
             if (id && isNumeric(id)) {
-                redirectTarget = '/article.html?id=' + id;
+                redirectTarget = '/post/' + id;
             }
         }
         else if (parts.length === 2 && parts[0] === 'shuoshuo' && isNumeric(parts[1])) {

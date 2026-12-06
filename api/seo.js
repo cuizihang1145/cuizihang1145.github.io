@@ -66,7 +66,7 @@ Sitemap: https://cuizi.top/sitemap.xml
       articles.forEach((item, originalIndex) => {
         if (item.delete) return;
         pages.push({
-          loc: `/article.html?id=${originalIndex}`,
+          loc: `/post/${originalIndex}.html`,
           priority: 0.9,
           changefreq: 'monthly',
           lastmod: item.date || now,

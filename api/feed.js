@@ -103,6 +103,18 @@ async function getArticles() {
   if (_cache.list && Date.now() - _cache.stamp < CACHE_TTL) return _cache.list;
   const raw = await loadArticles();
   const list = raw.map(item => {
+    // 加密文章：feed 只给提示，不输出正文（content 为空，密文只留在站点）
+    if (item.encrypted === true && item.enc) {
+      const notice = '<p>这篇文章已加密，请访问原文输入密码阅读。</p>';
+      return Object.assign({}, item, {
+        _html: notice,
+        _visible: 20,
+        _isShort: true,
+        _summary: notice,
+        _cover: null,
+        _tagCount: Array.isArray(item.tags) ? item.tags.length : 0
+      });
+    }
     let html;
     try {
       html = renderMarkdown(item.content || '');
@@ -233,7 +245,7 @@ function buildAtom(articles, selfUrl, feedTitle, xsl) {
   const now = new Date().toISOString();
   let entries = '';
   for (const item of articles) {
-    const id = SITE.url + '/article.html?id=' + item.id;
+    const id = SITE.url + '/post/' + item.id + '.html';
     const updated = new Date(item.date || Date.now()).toISOString();
     entries += '\n  <entry>';
     entries += '\n    <id>' + escapeXml(id) + '</id>';
@@ -271,7 +283,7 @@ function buildRSS(articles, selfUrl, feedTitle, xsl) {
   const now = new Date().toUTCString();
   let items = '';
   for (const item of articles) {
-    const link = SITE.url + '/article.html?id=' + item.id;
+    const link = SITE.url + '/post/' + item.id + '.html';
     const pubDate = new Date(item.date || Date.now()).toUTCString();
     items += '\n  <item>';
     items += '\n    <title>' + escapeXml(item.title || '无标题') + '</title>';
@@ -304,8 +316,8 @@ function buildRSS(articles, selfUrl, feedTitle, xsl) {
 function buildJSONFeed(articles, selfUrl, feedTitle) {
   const items = articles.map(item => {
     const entry = {
-      id: SITE.url + '/article.html?id=' + item.id,
-      url: SITE.url + '/article.html?id=' + item.id,
+      id: SITE.url + '/post/' + item.id + '.html',
+      url: SITE.url + '/post/' + item.id + '.html',
       title: item.title || '无标题',
       date_published: new Date(item.date || Date.now()).toISOString(),
       authors: [{ name: SITE.author }]

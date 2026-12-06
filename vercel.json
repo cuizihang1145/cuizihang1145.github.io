@@ -1,11 +1,201 @@
 {
   "cleanUrls": false,
   "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "0"
+        }
+      ],
+      "destination": "/post/0.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "1"
+        }
+      ],
+      "destination": "/post/1.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "2"
+        }
+      ],
+      "destination": "/post/2.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "3"
+        }
+      ],
+      "destination": "/post/3.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "4"
+        }
+      ],
+      "destination": "/post/4.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "5"
+        }
+      ],
+      "destination": "/post/5.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "6"
+        }
+      ],
+      "destination": "/post/6.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "7"
+        }
+      ],
+      "destination": "/post/7.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "8"
+        }
+      ],
+      "destination": "/post/8.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "9"
+        }
+      ],
+      "destination": "/post/9.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "10"
+        }
+      ],
+      "destination": "/post/10.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "11"
+        }
+      ],
+      "destination": "/post/11.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "12"
+        }
+      ],
+      "destination": "/post/12.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id",
+          "value": "13"
+        }
+      ],
+      "destination": "/post/13.html",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "destination": "/index.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/atom.xml", "destination": "/api/feed?type=atom" },
-    { "source": "/rss.xml", "destination": "/api/feed?type=rss" },
-    { "source": "/feed.json", "destination": "/api/feed?type=json" },
-    { "source": "/robots.txt", "destination": "/api/seo?type=robots" },
-    { "source": "/sitemap.xml", "destination": "/api/seo?type=sitemap" }
+    {
+      "source": "/atom.xml",
+      "destination": "/api/feed?type=atom"
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/api/feed?type=rss"
+    },
+    {
+      "source": "/feed.json",
+      "destination": "/api/feed?type=json"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/seo?type=robots"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/seo?type=sitemap"
+    }
   ]
 }

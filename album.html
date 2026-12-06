@@ -329,24 +329,6 @@ body.dark .pwd-icon{background:linear-gradient(135deg,rgba(136,204,255,.12),rgba
 body.dark .pwd-title{color:#E8E6F0}
 .pwd-sub{font-size:.78rem;color:#8A8AB5;text-align:center;margin-bottom:1.3rem;line-height:1.5;word-break:break-word}
 body.dark .pwd-sub{color:#9A96B8}
-.pwd-rows{display:flex;flex-direction:column;gap:10px;margin:.6rem 0 .3rem;max-height:50vh;overflow-y:auto}
-.pwd-rows:empty{display:none}
-.pwd-row{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid rgba(107,90,207,.18);border-radius:.8rem;background:rgba(107,90,207,.04);transition:opacity .3s}
-body.dark .pwd-row{background:rgba(107,90,207,.08);border-color:rgba(255,255,255,.08)}
-.pwd-row.unlocked{opacity:.55;background:rgba(76,175,80,.08);border-color:rgba(76,175,80,.3)}
-.pwd-row-head{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;font-weight:600;color:#3A3A5E}
-body.dark .pwd-row-head{color:#CFCBE0}
-.pwd-row-badge{font-size:.68rem;padding:2px 8px;border-radius:20px;background:rgba(107,90,207,.12);color:#6b5acf}
-.pwd-row.unlocked .pwd-row-badge{background:rgba(76,175,80,.16);color:#2e7d32}
-.pwd-row-inputline{display:flex;gap:8px}
-.pwd-row-input{flex:1;min-width:0;padding:.6rem .8rem;border-radius:40px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.8);font-family:inherit;font-size:.9rem;color:#1A1A2E;outline:none;transition:border-color .2s}
-.pwd-row-input:focus{border-color:#6b5acf}
-.pwd-row-input.error{border-color:#E85D5D}
-body.dark .pwd-row-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#E8E6F0}
-.pwd-row-btn{flex:none;padding:.6rem 1.05rem;border-radius:40px;border:0;background:linear-gradient(135deg,#6b5acf,#8b6fe0);color:#fff;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:opacity .2s}
-.pwd-row-btn:disabled{opacity:.6;cursor:default}
-.pwd-row-msg{font-size:.74rem;color:#E85D5D}
-.pwd-row-msg:empty{display:none}
 .pwd-input{width:100%;padding:.9rem 1.1rem;border-radius:60px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.7);font-family:inherit;font-size:1rem;color:#1A1A2E;outline:none;transition:all .3s var(--ease-smooth);text-align:center;letter-spacing:.02em}
 .pwd-input::placeholder{color:#B8B4D8;letter-spacing:normal;font-weight:400}
 .pwd-input:focus{border-color:rgba(107,90,207,.5);background:#fff;box-shadow:0 0 0 4px rgba(107,90,207,.12)}

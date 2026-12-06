@@ -3,25 +3,7 @@
 .pwd-overlay.active{opacity:1;visibility:visible;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .pwd-box{width:min(400px,100%);background:rgba(255,255,255,.95);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.7);border-radius:1.3rem;box-shadow:0 24px 60px rgba(80,60,160,.3);padding:1.8rem 1.6rem 1.4rem;transform:scale(.92) translateY(10px);opacity:0;transition:transform .4s var(--ease-spring),opacity .3s var(--ease-smooth)}
 .pwd-overlay.active .pwd-box{transform:scale(1) translateY(0);opacity:1}
-.pwd-rows{display:flex;flex-direction:column;gap:10px;margin:.6rem 0 .3rem;max-height:50vh;overflow-y:auto}
-.pwd-rows:empty{display:none}
-.pwd-row{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid rgba(107,90,207,.18);border-radius:.8rem;background:rgba(107,90,207,.04);transition:opacity .3s}
-body.dark .pwd-row{background:rgba(107,90,207,.08);border-color:rgba(255,255,255,.08)}
-.pwd-row.unlocked{opacity:.55;background:rgba(76,175,80,.08);border-color:rgba(76,175,80,.3)}
-.pwd-row-head{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;font-weight:600;color:#3A3A5E}
-body.dark .pwd-row-head{color:#CFCBE0}
-.pwd-row-badge{font-size:.68rem;padding:2px 8px;border-radius:20px;background:rgba(107,90,207,.12);color:#6b5acf}
-.pwd-row.unlocked .pwd-row-badge{background:rgba(76,175,80,.16);color:#2e7d32}
-.pwd-row-inputline{display:flex;gap:8px}
-.pwd-row-input{flex:1;min-width:0;padding:.6rem .8rem;border-radius:40px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.8);font-family:inherit;font-size:.9rem;color:#1A1A2E;outline:none;transition:border-color .2s}
-.pwd-row-input:focus{border-color:#6b5acf}
-.pwd-row-input.error{border-color:#e53935}
-body.dark .pwd-row-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#E8E6F0}
-.pwd-row-btn{flex:none;padding:.6rem 1.05rem;border-radius:40px;border:0;background:linear-gradient(135deg,#6b5acf,#8b6fe0);color:#fff;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:opacity .2s}
-.pwd-row-btn:disabled{opacity:.6;cursor:default}
-.pwd-row-msg{font-size:.74rem;color:#e53935}
-.pwd-row-msg:empty{display:none}
-/* 就地解锁占位：封面 / 标题 / 标签 */
+/* 就地解锁占位：封面 / 标题 / 标签 / 简介 */
 .locked-inline-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .75rem;border:1px dashed rgba(107,90,207,.45);border-radius:999px;background:rgba(107,90,207,.06);color:#6b5acf;font:inherit;font-size:.82rem;font-weight:600;line-height:1.5;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .locked-inline-btn:hover{background:rgba(107,90,207,.14);border-color:rgba(107,90,207,.8)}
 .locked-inline-btn:active{transform:scale(.97)}
@@ -32,10 +14,6 @@ body.dark .locked-inline-btn{color:#b9a9ff;border-color:rgba(185,169,255,.45);ba
 body.dark .locked-visual{color:#b9a9ff;background:linear-gradient(135deg,rgba(185,169,255,.08),rgba(120,100,200,.05))}
 .article-locked .locked-unlock-btn.secondary{margin-top:.6rem;background:rgba(107,90,207,.1);color:#6b5acf;box-shadow:none}
 body.dark .article-locked .locked-unlock-btn.secondary{background:rgba(185,169,255,.12);color:#b9a9ff}
-.pwd-parts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:.55rem 0 .2rem;font-size:.82rem}
-.pwd-parts:empty{display:none}
-.pwd-parts label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
-.pwd-parts input{accent-color:#6b5acf}
 .pwd-box.shake{animation:pwdShake .5s var(--ease-out)}
 @keyframes pwdShake{0%,100%{transform:scale(1) translateY(0) translateX(0)}20%{transform:scale(1) translateY(0) translateX(-10px)}40%{transform:scale(1) translateY(0) translateX(10px)}60%{transform:scale(1) translateY(0) translateX(-6px)}80%{transform:scale(1) translateY(0) translateX(6px)}}
 body.dark .pwd-box{background:rgba(30,28,50,.95);border-color:rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -77,3 +55,9 @@ body.dark .article-detail .detail-cover{background:rgba(255,255,255,.04);box-sha
 
 /* 字数与 emoji 同一行 */
 .article-detail .detail-date{display:inline-block;margin-bottom:.6rem}
+/* 元数据下方的小字简介 */
+.article-detail .detail-summary{margin:.1rem 0 .75rem;font-size:.82rem;line-height:1.7;color:#8A8AB5;font-weight:400;letter-spacing:.01em}
+body.dark .article-detail .detail-summary{color:#9A96B8}
+.article-detail .detail-summary.locked-part{color:#6b5acf}
+body.dark .article-detail .detail-summary.locked-part{color:#b9a9ff}
+@media (max-width:640px){.article-detail .detail-summary{font-size:.77rem;margin-bottom:.6rem}}

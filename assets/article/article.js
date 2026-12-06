@@ -27,6 +27,11 @@ function applyUnlockedPart(part,val){
       w.classList.remove('locked-part');w.removeAttribute('data-locked-part');
       if(window.__bindArticleCover)window.__bindArticleCover();
     });
+  }else if(part==='summary'){
+    document.querySelectorAll('[data-locked-part="summary"]').forEach(function(el){
+      el.textContent=val||'';
+      el.classList.remove('locked-part');el.removeAttribute('data-locked-part');
+    });
   }else if(part==='meta'){
     var m2;
     try{m2=JSON.parse(val);}catch(e){m2={title:val,tags:[]};}
@@ -78,7 +83,6 @@ async function unlockAll(){
     });
     pendingUnlock=null;window.__ARTICLE_UNLOCKED=true;
     var tmpEntry=document.getElementById('articleLocked');if(tmpEntry&&tmpEntry.classList.contains('partial'))tmpEntry.parentNode.removeChild(tmpEntry);
-    var summaryBar=document.getElementById('articleLockedSummary');if(summaryBar&&summaryBar.parentNode)summaryBar.parentNode.removeChild(summaryBar);
     closePwd();
     if(typeof window.__articleAfterUnlock==='function'){var f=window.__articleAfterUnlock;window.__articleAfterUnlock=null;try{f();}catch(e){if(window.console)console.warn('解锁后初始化失败',e);}}
   }catch(e){

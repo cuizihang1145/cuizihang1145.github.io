@@ -124,19 +124,12 @@ function buildArticlePage(template, article, id) {
   const date = article.date || '';
   const tags = Array.isArray(article.tags) ? article.tags : [];
 
-  // 就地解锁：正文/简介锁放在正文区，封面/标题/标签锁放在各自位置
-  const summaryBtn = summaryLocked
-    ? '<button class="locked-unlock-btn secondary" type="button" data-unlock-part="summary"><i class="fas fa-key"></i> 解锁简介</button>'
-    : '';
+  // 就地解锁：封面/标题/标签/简介在各自主位，正文锁在正文区
   const contentBtn = contentLocked
     ? '<button class="locked-unlock-btn" id="lockedUnlockBtn" type="button" data-unlock-part="content"><i class="fas fa-key"></i> 输入密码解锁正文</button>'
     : '';
   const lockHtml = contentLocked
     ? '<div class="article-locked" id="articleLocked"><div class="locked-icon"><i class="fas fa-lock"></i></div><div class="locked-title">这篇文章已加密</div><div class="locked-desc">输入正确密码即可解锁阅读完整内容</div>' + contentBtn + '</div>'
-    : '';
-  // 简介入口放在正文区外，正文解锁重建 DOM 时不会把它一起冲掉
-  const summaryBarHtml = summaryLocked
-    ? '<div class="article-locked partial" id="articleLockedSummary"><div class="locked-desc">简介已加密</div>' + summaryBtn + '</div>'
     : '';
   const bodyHtml = contentLocked ? lockHtml : renderMarkdown(content, { html: false });
   const wordCount = countWords(content);
@@ -169,6 +162,10 @@ function buildArticlePage(template, article, id) {
   const emojiHtml = article.emoji
     ? '<span class="detail-emoji">' + escapeHtml(article.emoji) + '</span>'
     : '';
+  // 简介：元数据下方的小字；加密时就地显示解锁占位
+  const summaryHtml = summaryLocked
+    ? '<p class="detail-summary locked-part" data-locked-part="summary">' + inlineLock('summary', '简介已加密') + '</p>'
+    : (article.summary ? '<p class="detail-summary">' + escapeHtml(article.summary) + '</p>' : '');
   const titleHtml = titleLocked
     ? '<h1 class="detail-title locked-part" data-locked-part="title">' + inlineLock(titleUnlock, '标题已加密') + '</h1>'
     : '<h1 class="detail-title">' + buildAnimatedTitle(title) + '</h1>';
@@ -177,10 +174,10 @@ function buildArticlePage(template, article, id) {
       coverHtml +
       titleHtml +
       '<span class="detail-date">' + metaHtml + '</span>' + emojiHtml +
+      summaryHtml +
       tagsHtml +
       '<hr class="detail-divider">' +
       '<div class="detail-content markdown-body" id="detailContent">' + bodyHtml + '</div>' +
-      summaryBarHtml +
       '<div class="article-nav" id="articleNav"></div>' +
     '</div>';
 
@@ -195,6 +192,7 @@ function buildArticlePage(template, article, id) {
 
   const ssrData = {
     id: id, title: title, date: date, tags: tags,
+    summary: summaryLocked ? '' : (article.summary || ''),
     content: isEncrypted ? '' : (article.content || ''),
     encrypted: isEncrypted ? true : false,
     cover: article.cover || '',

@@ -4,6 +4,24 @@ const fs = require('fs');
 const path = require('path');
 const { renderMarkdown, markdownToPlainText } = require('../assets/markdown/markdown.js');
 
+// 文章页外链 CSS/JS 的版本号（内容 hash，改了就自动换 URL，避免缓存）
+const crypto = require('crypto');
+const ARTICLE_ASSET_DIR = path.join(__dirname, '..', 'assets', 'article');
+function assetVersion(name) {
+  try {
+    return crypto.createHash('sha1').update(fs.readFileSync(path.join(ARTICLE_ASSET_DIR, name))).digest('hex').slice(0, 10);
+  } catch (e) {
+    return '1';
+  }
+}
+let _assetVer = null;
+function articleAssetVer() {
+  if (!_assetVer) {
+    _assetVer = { css: assetVersion('article.css'), js: assetVersion('article.js') };
+  }
+  return _assetVer;
+}
+
 function escapeHtml(text) {
   if (text === null || text === undefined) return '';
   return String(text).replace(/[&<>"']/g, c => ({
@@ -127,7 +145,10 @@ function buildArticlePage(template, article, id) {
       '<div class="article-nav" id="articleNav"></div>' +
     '</div>';
 
-  let html = template;
+  const __ver = articleAssetVer();
+  let html = template
+    .split('__ARTICLE_CSS_V__').join(__ver.css)
+    .split('__ARTICLE_JS_V__').join(__ver.js);
   const start = html.indexOf('<div id="appContent">');
   const end = html.indexOf('<div id="waline-comments">', start);
   if (start < 0 || end < 0) throw new Error('article.template.html 模板结构异常');

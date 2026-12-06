@@ -163,6 +163,58 @@
         "iv": "p8Jv0y4CKA//dc9O",
         "payload": "cG0oTfGBzFGd8J7RKH5KSR1eQXLxt9FyihUmZ2ubARdR0at9ARSkENOz"
       }
+    },
+    {
+      "title": "🔒 已加密",
+      "date": "2026-12-06",
+      "tags": [],
+      "delete": false,
+      "content": "",
+      "all": "1",
+      "encrypted": true,
+      "encParts": {
+        "content": {
+          "v": 1,
+          "alg": "AES-GCM",
+          "iter": 250000,
+          "salt": "ZsgjNBvejF7hASr94/h6ag==",
+          "iv": "3FOv4ddocRHi8dJK",
+          "payload": "dODtGVzUufw95kU1v23jGs4QyDo1wRVPnI3JgcnUOg4yGKhFBQ=="
+        },
+        "summary": {
+          "v": 1,
+          "alg": "AES-GCM",
+          "iter": 250000,
+          "salt": "NNKJ9He5J8SAgaU20Clv4w==",
+          "iv": "AinxGiWSByQq3dOm",
+          "payload": "clGUiPtBS9zFKpe1zwCe65z900OLNAYJpt2XAVc1jPEifhJQ"
+        },
+        "cover": {
+          "v": 1,
+          "alg": "AES-GCM",
+          "iter": 250000,
+          "salt": "wft+En9ae+DCjqpYj+K95g==",
+          "iv": "TK1GAe3B9SMtD07S",
+          "payload": "5K2oSh5VUNWDHAZevQg3UJHp/mWAtSXvlNDijjQbdxnSNQPe"
+        },
+        "meta": {
+          "v": 1,
+          "alg": "AES-GCM",
+          "iter": 250000,
+          "salt": "uFyZmOIxLk3HCe6MmVmIEw==",
+          "iv": "xy4oBUfQf7w93tDy",
+          "payload": "ZjbpE2ihGCfqGA/5tZ6uGz597S5VamWJxTcDv7c+19/M+Z7O8Vn6o+gevjn/UPHLshhV5e5f9WpWhlg="
+        }
+      },
+      "encMode": "independent",
+      "enc": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iter": 250000,
+        "salt": "ZsgjNBvejF7hASr94/h6ag==",
+        "iv": "3FOv4ddocRHi8dJK",
+        "payload": "dODtGVzUufw95kU1v23jGs4QyDo1wRVPnI3JgcnUOg4yGKhFBQ=="
+      }
     }
   ]
 }

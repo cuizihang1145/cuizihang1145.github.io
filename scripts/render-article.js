@@ -70,6 +70,19 @@ function calculateReadTime(wordCount) {
 function formatWordCount(count) { return count === 0 ? '没有字哦' : count + ' 字'; }
 function formatReadTime(minutes) { return minutes === 114514 ? '114514 分钟' : '大约 ' + minutes + ' 分钟'; }
 
+// 与前端 buildAnimatedTitle 一致：逐字 span + 递增延迟
+function buildAnimatedTitle(title) {
+  const chars = Array.from(String(title || ''));
+  let html = '';
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const safe = ch === ' ' ? '&nbsp;' : escapeHtml(ch);
+    const delay = Math.min(i, 40) * 22 + 80;
+    html += '<span class="title-char" style="animation-delay:' + delay + 'ms">' + safe + '</span>';
+  }
+  return html;
+}
+
 function safeJsonForScript(obj) {
   return JSON.stringify(obj)
     .replace(/</g, '\\u003c')
@@ -102,7 +115,7 @@ function buildArticlePage(template, article, id) {
 
   const detailHtml =
     '<div class="article-detail">' +
-      '<h1 class="detail-title">' + escapeHtml(title) + '</h1>' +
+      '<h1 class="detail-title">' + buildAnimatedTitle(title) + '</h1>' +
       '<span class="detail-date">' + (date ? escapeHtml(date) + '  ·  ' : '') + displayTime + ' · ' + displayWord + '</span>' +
       tagsHtml +
       '<hr class="detail-divider">' +

@@ -149,11 +149,20 @@
       "date": "2026-12-06",
       "tags": [],
       "delete": false,
-      "content": "啦啦啦啦啦啦",
+      "content": "",
       "all": "1",
       "cover": "https://s41.ax1x.com/2026/09/13/pnm9b0U.png",
       "summary": "自定义简介",
-      "emoji": "🤣"
+      "emoji": "🤣",
+      "encrypted": true,
+      "enc": {
+        "v": 1,
+        "alg": "AES-GCM",
+        "iter": 250000,
+        "salt": "GG47+Yz5qENNfsX7FBoxRA==",
+        "iv": "p8Jv0y4CKA//dc9O",
+        "payload": "cG0oTfGBzFGd8J7RKH5KSR1eQXLxt9FyihUmZ2ubARdR0at9ARSkENOz"
+      }
     }
   ]
 }

@@ -196,6 +196,22 @@
     {
       "source": "/sitemap.xml",
       "destination": "/api/seo?type=sitemap"
+    },
+    {
+      "source": "/post/:id",
+      "destination": "/post/:id.html"
+    },
+    {
+      "source": "/article/:id",
+      "destination": "/post/:id.html"
+    },
+    {
+      "source": "/shuoshuo/:id",
+      "destination": "/shuoshuo.html?id=:id"
+    },
+    {
+      "source": "/album/:id",
+      "destination": "/album.html?id=:id"
     }
   ]
 }

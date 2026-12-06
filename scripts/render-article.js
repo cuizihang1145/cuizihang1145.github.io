@@ -113,15 +113,17 @@ function buildArticlePage(template, article, id) {
   const isEncrypted = !!parts || (article.encrypted === true && article.enc && article.enc.payload);
   const contentLocked = isEncrypted && !(parts && !parts.content);
   const metaLocked = !!(parts && parts.meta);
+  const titleLocked = !!(parts && (parts.title || parts.meta));
+  const tagsLocked = !!(parts && (parts.tags || parts.meta));
   const coverLocked = !!(parts && parts.cover);
   const content = contentLocked ? '' : (article.content || '（暂无内容）');
-  const title = metaLocked ? '🔒 已加密标题' : (article.title || '无标题');
+  const title = titleLocked ? '标题已加密' : (article.title || '无标题');
   const date = article.date || '';
   const tags = Array.isArray(article.tags) ? article.tags : [];
 
   // 加密文章只渲染锁屏占位，正文密文放 data 属性，密码不落前端
   const lockHtml = '<div class="article-locked" id="articleLocked"><div class="locked-icon"><i class="fas fa-lock"></i></div><div class="locked-title">这篇文章已加密</div><div class="locked-desc">输入正确密码即可解锁阅读完整内容</div><button class="locked-unlock-btn" id="lockedUnlockBtn" type="button"><i class="fas fa-key"></i> 输入密码</button></div>';
-  const partialHtml = parts ? ('<div class="article-locked partial" id="articleLocked"><div class="locked-desc">这篇文章有部分内容被加密（' + Object.keys(parts).map(function (k) { return ({ content: '正文', summary: '简介', cover: '封面', meta: '标题/标签' })[k] || k; }).join('、') + '）</div><button class="locked-unlock-btn" id="lockedUnlockBtn" type="button"><i class="fas fa-key"></i> 输入密码解锁</button></div>') : '';
+  const partialHtml = parts ? ('<div class="article-locked partial" id="articleLocked"><div class="locked-desc">这篇文章有部分内容被加密（' + Object.keys(parts).map(function (k) { return ({ content: '正文', summary: '简介', cover: '封面', title: '标题', tags: '标签', meta: '标题/标签' })[k] || k; }).join('、') + '）</div><button class="locked-unlock-btn" id="lockedUnlockBtn" type="button"><i class="fas fa-key"></i> 输入密码解锁</button></div>') : '';
   const bodyHtml = contentLocked ? lockHtml : ((parts ? partialHtml : '') + renderMarkdown(content, { html: false }));
   const wordCount = countWords(content);
   const displayWord = formatWordCount(wordCount);
@@ -134,8 +136,8 @@ function buildArticlePage(template, article, id) {
   const publicSummary = (parts && parts.summary) ? '' : (article.summary || '');
   const description = Array.from((publicSummary || plain)).slice(0, 80).join('');
 
-  const tagsHtml = metaLocked
-    ? '<div class="detail-tags locked-part" data-locked-part="meta"><i class="fas fa-lock"></i> 标签已加密</div>'
+  const tagsHtml = tagsLocked
+    ? '<div class="detail-tags locked-part" data-locked-part="tags"><i class="fas fa-lock"></i> 标签已加密</div>'
     : (tags.length
       ? '<div class="detail-tags">' + tags.map(function (tag) {
           return '<span class="tag" data-tag="' + escapeHtml(tag) + '">' + escapeHtml(tag) + '</span>';
@@ -153,7 +155,7 @@ function buildArticlePage(template, article, id) {
   const detailHtml =
     '<div class="article-detail">' +
       coverHtml +
-    '<h1 class="detail-title' + (metaLocked ? ' locked-part' : '') + '"' + (metaLocked ? ' data-locked-part="meta"' : '') + '>' + buildAnimatedTitle(title) + '</h1>' +
+    '<h1 class="detail-title' + (titleLocked ? ' locked-part' : '') + '"' + (titleLocked ? ' data-locked-part="title"' : '') + '>' + buildAnimatedTitle(title) + '</h1>' +
       '<span class="detail-date">' + metaHtml + '</span>' + emojiHtml +
       tagsHtml +
       '<hr class="detail-divider">' +

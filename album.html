@@ -614,6 +614,7 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
         <div class="pwd-icon"><i class="fas fa-lock"></i></div>
         <div class="pwd-title">输入密码</div>
         <div class="pwd-sub" id="pwdSub">这个相册是加密的</div>
+        <div class="pwd-parts" id="pwdParts"></div>
         <input type="password" id="pwdInput" class="pwd-input" placeholder="输入相册密码" autocomplete="off">
         <div class="pwd-error" id="pwdError"></div>
         <div class="pwd-actions">
@@ -777,12 +778,21 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
       else if(album.encrypted&&!parts){ desc='<div class="album-desc">这个相册被加密保护，输入正确密码即可解锁查看完整内容。</div>'; }
       var tags=((!metaLocked||d.tags)&&(d.tags||album.tags))||[],th='';
       if(tags.length>0){ th='<div class="album-tags">'; tags.forEach(function(tag){ th+='<span class="album-tag">'+escapeHtml(tag)+'</span>'; }); th+='</div>'; }
-      var title=titleLocked?(d.title||'🔒 已加密标题'):(album.title||'无标题');
+      var title=titleLocked?(d.title||'标题已加密'):(album.title||'无标题');
       return '<div class="album-card" data-idx="'+idx+'"><div class="album-cover">'+ch+'</div><div class="album-info"><div class="album-title">'+escapeHtml(title)+'</div>'+desc+th+'<div class="album-meta">'+meta+'</div></div></div>';
     }
     function setHash(hash){ isNavigating=true; if(hash) location.hash=hash; else history.replaceState(null,'',location.pathname+location.search); setTimeout(function(){ isNavigating=false; },50); }
     function openAlbumDetail(album){ listScrollY=window.scrollY||window.pageYOffset||0; if(album.encrypted){ pendingAlbum=album; pwdSub.textContent='「'+(album.title||'相册')+'」需要密码'; openPwd(); return; } if(!album.images||album.images.length===0){ showToast('这个相册还没有图片','fa-image'); return; } if(location.hash!=='#album='+encodeURIComponent(album.id)) setHash('#album='+encodeURIComponent(album.id)); currentAlbum=album; renderDetailView(album); }
-    function openPwd(){ pwdOverlay.classList.add('active'); pwdInput.value=''; pwdError.textContent=''; pwdInput.classList.remove('error'); setTimeout(function(){ pwdInput.focus(); },100); }
+    function renderPwdParts(){
+      var box=document.getElementById('pwdParts');if(!box)return;
+      var album=pendingAlbum,parts=album&&(album._pendingParts||album.encParts);
+      if(!parts){box.innerHTML='';return;}
+      var names=Object.keys(parts);
+      if(names.length<2){box.innerHTML='';return;}
+      var label={images:'图片',meta:'文字信息',cover:'封面',title:'标题'};
+      box.innerHTML=names.map(function(n){return '<label><input type="checkbox" class="pwd-part" data-part="'+n+'" checked> '+(label[n]||n)+'</label>';}).join('');
+    }
+    function openPwd(){ renderPwdParts(); pwdOverlay.classList.add('active'); pwdInput.value=''; pwdError.textContent=''; pwdInput.classList.remove('error'); setTimeout(function(){ pwdInput.focus(); },100); }
     function closePwd(){ pwdOverlay.classList.remove('active'); pwdInput.value=''; pwdError.textContent=''; pwdInput.classList.remove('error'); pendingAlbum=null; }
     async function tryUnlock(){
       if(!pendingAlbum)return;
@@ -793,7 +803,15 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
         var album=pendingAlbum,parts=album._pendingParts||album.encParts;
         var data={images:album.images||[],desc:album.desc||'',tags:album.tags||[],date:album.date||'',location:album.location||'',cover:album.cover||'',title:album.title||'无标题'};
         if(parts&&Object.keys(parts).length){
-          var names=Object.keys(parts),failed=[],done=0;
+          var names=Object.keys(parts),failed=[],done=0,skipped=[];
+          var cbs=document.querySelectorAll('.pwd-part');
+          if(cbs.length)names=names.filter(function(n){
+            var cb=document.querySelector('.pwd-part[data-part="'+n+'"]');
+            if(cb&&!cb.checked){skipped.push(n);return false;}
+            return true;
+          });
+          if(!names.length){ pwdError.textContent='请先勾选要解密的部分'; pwdConfirm.disabled=false;pwdConfirm.textContent='解锁'; return; }
+          if(skipped.length)skipped.forEach(function(n){if(!failed.some(function(f){return f===n;}))failed.push(n);});
           for(var i=0;i<names.length;i++){
             try{
               var r=await decryptRawPart(parts[names[i]],pwd),val=r.text;
@@ -808,7 +826,7 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
           if(failed.length){
             var remaining={};failed.forEach(function(n){remaining[n]=parts[n];});
             album._pendingParts=remaining;album._decryptedData=data;
-            pwdError.textContent='已解锁 '+done+' 个部分；未解锁：'+failed.map(function(n){return ({images:'图片',meta:'文字信息',cover:'封面',title:'标题'})[n]||n;}).join('、')+'。请继续输入对应密码';
+            pwdError.textContent='已解锁 '+done+' 个部分；未解锁：'+failed.map(function(n){return ({images:'图片',meta:'文字信息',cover:'封面',title:'标题'})[n]||n;}).join('、')+'。可勾选要解的部分并输入对应密码';
             pwdInput.value='';pwdInput.classList.remove('error');
             renderGrid();
             return;

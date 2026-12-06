@@ -150,15 +150,15 @@
       "tags": [],
       "delete": false,
       "content": "",
-      "all": "",
+      "all": "1",
       "encrypted": true,
       "enc": {
         "v": 1,
         "alg": "AES-GCM",
         "iter": 250000,
-        "salt": "K7smaXDptN04iam+3FaISA==",
-        "iv": "gAkTLtlGVALSp8Rx",
-        "payload": "6HrvkYIdizGWWP7If9fCkCospsk8H209HoEr3pLJz7EHaNWA3CDOE9gT"
+        "salt": "8KIE140T3acM65bil5GtbA==",
+        "iv": "ysjhP5PO/qntXNQd",
+        "payload": "Nz9GYmucwXDu5iTPU9BshgFT7bg4Y0GX9cneFUQDu3Yp7fs4q6Lc5duE"
       },
       "cover": "https://s41.ax1x.com/2026/09/13/pnm9b0U.png"
     }

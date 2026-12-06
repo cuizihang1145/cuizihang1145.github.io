@@ -329,6 +329,24 @@ body.dark .pwd-icon{background:linear-gradient(135deg,rgba(136,204,255,.12),rgba
 body.dark .pwd-title{color:#E8E6F0}
 .pwd-sub{font-size:.78rem;color:#8A8AB5;text-align:center;margin-bottom:1.3rem;line-height:1.5;word-break:break-word}
 body.dark .pwd-sub{color:#9A96B8}
+.pwd-rows{display:flex;flex-direction:column;gap:10px;margin:.6rem 0 .3rem;max-height:50vh;overflow-y:auto}
+.pwd-rows:empty{display:none}
+.pwd-row{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid rgba(107,90,207,.18);border-radius:.8rem;background:rgba(107,90,207,.04);transition:opacity .3s}
+body.dark .pwd-row{background:rgba(107,90,207,.08);border-color:rgba(255,255,255,.08)}
+.pwd-row.unlocked{opacity:.55;background:rgba(76,175,80,.08);border-color:rgba(76,175,80,.3)}
+.pwd-row-head{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;font-weight:600;color:#3A3A5E}
+body.dark .pwd-row-head{color:#CFCBE0}
+.pwd-row-badge{font-size:.68rem;padding:2px 8px;border-radius:20px;background:rgba(107,90,207,.12);color:#6b5acf}
+.pwd-row.unlocked .pwd-row-badge{background:rgba(76,175,80,.16);color:#2e7d32}
+.pwd-row-inputline{display:flex;gap:8px}
+.pwd-row-input{flex:1;min-width:0;padding:.6rem .8rem;border-radius:40px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.8);font-family:inherit;font-size:.9rem;color:#1A1A2E;outline:none;transition:border-color .2s}
+.pwd-row-input:focus{border-color:#6b5acf}
+.pwd-row-input.error{border-color:#E85D5D}
+body.dark .pwd-row-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#E8E6F0}
+.pwd-row-btn{flex:none;padding:.6rem 1.05rem;border-radius:40px;border:0;background:linear-gradient(135deg,#6b5acf,#8b6fe0);color:#fff;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:opacity .2s}
+.pwd-row-btn:disabled{opacity:.6;cursor:default}
+.pwd-row-msg{font-size:.74rem;color:#E85D5D}
+.pwd-row-msg:empty{display:none}
 .pwd-input{width:100%;padding:.9rem 1.1rem;border-radius:60px;border:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.7);font-family:inherit;font-size:1rem;color:#1A1A2E;outline:none;transition:all .3s var(--ease-smooth);text-align:center;letter-spacing:.02em}
 .pwd-input::placeholder{color:#B8B4D8;letter-spacing:normal;font-weight:400}
 .pwd-input:focus{border-color:rgba(107,90,207,.5);background:#fff;box-shadow:0 0 0 4px rgba(107,90,207,.12)}
@@ -614,12 +632,10 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
         <div class="pwd-icon"><i class="fas fa-lock"></i></div>
         <div class="pwd-title">输入密码</div>
         <div class="pwd-sub" id="pwdSub">这个相册是加密的</div>
-        <div class="pwd-parts" id="pwdParts"></div>
-        <input type="password" id="pwdInput" class="pwd-input" placeholder="输入相册密码" autocomplete="off">
+        <div class="pwd-rows" id="pwdRows"></div>
         <div class="pwd-error" id="pwdError"></div>
         <div class="pwd-actions">
-            <button class="pwd-cancel" id="pwdCancel">取消</button>
-            <button class="pwd-confirm" id="pwdConfirm">解锁</button>
+            <button class="pwd-cancel" id="pwdCancel">关闭</button>
         </div>
     </div>
 </div>
@@ -700,7 +716,7 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
     var detailBlobUrls = [], pendingAlbum = null, pendingDownload = null, isScrollingToTop = false;
     var walineInstance = null, walinePath = null, walineReqId = 0;
     var supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    var mainContainer = document.getElementById('mainContainer'), listView = document.getElementById('listView'), detailView = document.getElementById('detailView'), gridEl = document.getElementById('albumGrid'), searchBar = document.getElementById('searchBar'), searchInput = document.getElementById('searchInput'), clearBtn = document.getElementById('clearBtn'), statsRow = document.getElementById('statsRow'), statsText = document.getElementById('statsText'), detailBack = document.getElementById('detailBack'), detailTitle = document.getElementById('detailTitle'), detailDesc = document.getElementById('detailDesc'), detailMeta = document.getElementById('detailMeta'), photoGrid = document.getElementById('photoGrid'), settingsBtn = document.getElementById('settingsBtn'), settingsOverlay = document.getElementById('settingsOverlay'), settingsClose = document.getElementById('settingsClose'), settingsReset = document.getElementById('settingsReset'), liveDlOverlay = document.getElementById('liveDlOverlay'), liveDlCover = document.getElementById('liveDlCover'), liveDlLive = document.getElementById('liveDlLive'), liveDlCancel = document.getElementById('liveDlCancel'), backToTopBtn = document.getElementById('backToTopBtn'), pwdOverlay = document.getElementById('pwdOverlay'), pwdBox = document.getElementById('pwdBox'), pwdInput = document.getElementById('pwdInput'), pwdError = document.getElementById('pwdError'), pwdSub = document.getElementById('pwdSub'), pwdConfirm = document.getElementById('pwdConfirm'), pwdCancel = document.getElementById('pwdCancel'), topBackBtn = document.getElementById('topBackBtn'), confirmOverlay = document.getElementById('confirmOverlay'), confirmCancel = document.getElementById('confirmCancel'), confirmOk = document.getElementById('confirmOk');
+    var mainContainer = document.getElementById('mainContainer'), listView = document.getElementById('listView'), detailView = document.getElementById('detailView'), gridEl = document.getElementById('albumGrid'), searchBar = document.getElementById('searchBar'), searchInput = document.getElementById('searchInput'), clearBtn = document.getElementById('clearBtn'), statsRow = document.getElementById('statsRow'), statsText = document.getElementById('statsText'), detailBack = document.getElementById('detailBack'), detailTitle = document.getElementById('detailTitle'), detailDesc = document.getElementById('detailDesc'), detailMeta = document.getElementById('detailMeta'), photoGrid = document.getElementById('photoGrid'), settingsBtn = document.getElementById('settingsBtn'), settingsOverlay = document.getElementById('settingsOverlay'), settingsClose = document.getElementById('settingsClose'), settingsReset = document.getElementById('settingsReset'), liveDlOverlay = document.getElementById('liveDlOverlay'), liveDlCover = document.getElementById('liveDlCover'), liveDlLive = document.getElementById('liveDlLive'), liveDlCancel = document.getElementById('liveDlCancel'), backToTopBtn = document.getElementById('backToTopBtn'), pwdOverlay = document.getElementById('pwdOverlay'), pwdBox = document.getElementById('pwdBox'), pwdRows = document.getElementById('pwdRows'), pwdError = document.getElementById('pwdError'), pwdSub = document.getElementById('pwdSub'), pwdCancel = document.getElementById('pwdCancel'), topBackBtn = document.getElementById('topBackBtn'), confirmOverlay = document.getElementById('confirmOverlay'), confirmCancel = document.getElementById('confirmCancel'), confirmOk = document.getElementById('confirmOk');
     var themeToggle = document.getElementById('themeToggle'), themeIcon = document.getElementById('themeIcon');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     var currentTheme = localStorage.getItem('ks-theme') || (prefersDark ? 'dark' : 'light');
@@ -749,7 +765,7 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
     function buildInfoOverlayHtml(alt,exif){ var ha=alt&&alt.length,eh=buildExifTagsHtml(exif); if(!ha&&!eh) return ''; var html='<div class="photo-info-overlay">'; if(ha) html+='<div class="pio-alt">'+escapeHtml(alt)+'</div>'; html+=eh; html+='</div>'; return html; }
     function bufToBase64(buf){ var b=new Uint8Array(buf),bin=''; for(var i=0;i<b.length;i++) bin+=String.fromCharCode(b[i]); return btoa(bin); }
     function base64ToBuf(b64){ var bin=atob(b64),b=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return b; }
-    async function gunzipStr(buf){ var ds=new DecompressionStream('gzip'),w=ds.writable.getWriter(); w.write(buf); w.close(); return await new Response(ds.readable).text(); }
+    async function gunzipStr(buf){ var ds=new DecompressionStream('gzip'),w=ds.writable.getWriter(); w.write(new Uint8Array(buf)); w.close(); return await new Response(ds.readable).text(); }
     async function deriveKey(password,salt,usages){ var enc=new TextEncoder(),km=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']); return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:ITERATIONS,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,usages); }
     async function decryptPayload(entry,password){ var salt=base64ToBuf(entry.salt),iv=base64ToBuf(entry.iv),ct=base64ToBuf(entry.payload),key=await deriveKey(password,salt,['decrypt']),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct),text=await gunzipStr(pt); return {key:key,data:JSON.parse(text)}; }
     async function decryptRawPart(entry,password){ var salt=base64ToBuf(entry.salt),iv=base64ToBuf(entry.iv),ct=base64ToBuf(entry.payload),key=await deriveKey(password,salt,['decrypt']),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:iv},key,ct); return {key:key,text:await gunzipStr(pt)}; }
@@ -783,66 +799,56 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
     }
     function setHash(hash){ isNavigating=true; if(hash) location.hash=hash; else history.replaceState(null,'',location.pathname+location.search); setTimeout(function(){ isNavigating=false; },50); }
     function openAlbumDetail(album){ listScrollY=window.scrollY||window.pageYOffset||0; if(album.encrypted){ pendingAlbum=album; pwdSub.textContent='「'+(album.title||'相册')+'」需要密码'; openPwd(); return; } if(!album.images||album.images.length===0){ showToast('这个相册还没有图片','fa-image'); return; } if(location.hash!=='#album='+encodeURIComponent(album.id)) setHash('#album='+encodeURIComponent(album.id)); currentAlbum=album; renderDetailView(album); }
-    function renderPwdParts(){
-      var box=document.getElementById('pwdParts');if(!box)return;
+    function partLabel(p){ return ({images:'图片',meta:'文字信息',cover:'封面',title:'标题',content:'正文'})[p]||p; }
+    function renderPwdRows(){
+      var box=document.getElementById('pwdRows');if(!box)return;
       var album=pendingAlbum,parts=album&&(album._pendingParts||album.encParts);
-      if(!parts){box.innerHTML='';return;}
-      var names=Object.keys(parts);
-      if(names.length<2){box.innerHTML='';return;}
-      var label={images:'图片',meta:'文字信息',cover:'封面',title:'标题'};
-      box.innerHTML=names.map(function(n){return '<label><input type="checkbox" class="pwd-part" data-part="'+n+'" checked> '+(label[n]||n)+'</label>';}).join('');
+      if(!parts||!Object.keys(parts).length){box.innerHTML='';return;}
+      box.innerHTML=Object.keys(parts).map(function(n){
+        return '<div class="pwd-row" data-part="'+n+'">'
+          +'<div class="pwd-row-head"><span>'+partLabel(n)+'</span><span class="pwd-row-badge">待解锁</span></div>'
+          +'<div class="pwd-row-inputline"><input type="password" class="pwd-row-input" data-part="'+n+'" placeholder="'+partLabel(n)+'密码" autocomplete="off">'
+          +'<button type="button" class="pwd-row-btn" data-part="'+n+'">解锁</button></div>'
+          +'<div class="pwd-row-msg"></div></div>';
+      }).join('');
+      var first=box.querySelector('.pwd-row-input');if(first)setTimeout(function(){first.focus();},100);
     }
-    function openPwd(){ renderPwdParts(); pwdOverlay.classList.add('active'); pwdInput.value=''; pwdError.textContent=''; pwdInput.classList.remove('error'); setTimeout(function(){ pwdInput.focus(); },100); }
-    function closePwd(){ pwdOverlay.classList.remove('active'); pwdInput.value=''; pwdError.textContent=''; pwdInput.classList.remove('error'); pendingAlbum=null; }
-    async function tryUnlock(){
+    function openPwd(){ renderPwdRows(); pwdOverlay.classList.add('active'); pwdError.textContent=''; }
+    function closePwd(){ pwdOverlay.classList.remove('active'); pwdError.textContent=''; pendingAlbum=null; }
+    async function unlockOne(part){
       if(!pendingAlbum)return;
-      var pwd=pwdInput.value;
-      if(!pwd){ pwdError.textContent='请输入密码'; pwdInput.classList.add('error'); return; }
-      pwdConfirm.disabled=true;pwdConfirm.textContent='解密中...';
+      var album=pendingAlbum,parts=album._pendingParts||album.encParts;
+      if(!parts||!parts[part])return;
+      var row=document.querySelector('.pwd-row[data-part="'+part+'"]');if(!row)return;
+      var input=row.querySelector('.pwd-row-input'),btn=row.querySelector('.pwd-row-btn'),msg=row.querySelector('.pwd-row-msg');
+      var pwd=input.value;msg.textContent='';
+      if(!pwd){ msg.textContent='请输入密码'; input.classList.add('error'); return; }
+      input.classList.remove('error');btn.disabled=true;btn.textContent='解密中...';
       try{
-        var album=pendingAlbum,parts=album._pendingParts||album.encParts;
-        var data={images:album.images||[],desc:album.desc||'',tags:album.tags||[],date:album.date||'',location:album.location||'',cover:album.cover||'',title:album.title||'无标题'};
-        if(parts&&Object.keys(parts).length){
-          var names=Object.keys(parts),failed=[],done=0,skipped=[];
-          var cbs=document.querySelectorAll('.pwd-part');
-          if(cbs.length)names=names.filter(function(n){
-            var cb=document.querySelector('.pwd-part[data-part="'+n+'"]');
-            if(cb&&!cb.checked){skipped.push(n);return false;}
-            return true;
-          });
-          if(!names.length){ pwdError.textContent='请先勾选要解密的部分'; pwdConfirm.disabled=false;pwdConfirm.textContent='解锁'; return; }
-          if(skipped.length)skipped.forEach(function(n){if(!failed.some(function(f){return f===n;}))failed.push(n);});
-          for(var i=0;i<names.length;i++){
-            try{
-              var r=await decryptRawPart(parts[names[i]],pwd),val=r.text;
-              if(names[i]==='images'){ data.images=JSON.parse(val); currentKey=r.key; }
-              else if(names[i]==='meta'){ var m=JSON.parse(val); data.desc=m.desc||'';data.tags=m.tags||[];data.date=m.date||'';data.location=m.location||''; }
-              else if(names[i]==='cover') data.cover=val;
-              else if(names[i]==='title') data.title=val;
-              done++;
-            }catch(e){ failed.push(names[i]); }
-          }
-          if(!done)throw new Error('bad password');
-          if(failed.length){
-            var remaining={};failed.forEach(function(n){remaining[n]=parts[n];});
-            album._pendingParts=remaining;album._decryptedData=data;
-            pwdError.textContent='已解锁 '+done+' 个部分；未解锁：'+failed.map(function(n){return ({images:'图片',meta:'文字信息',cover:'封面',title:'标题'})[n]||n;}).join('、')+'。可勾选要解的部分并输入对应密码';
-            pwdInput.value='';pwdInput.classList.remove('error');
-            renderGrid();
-            return;
-          }
-          delete album._pendingParts;
-        }else{
-          var result=await decryptPayload(album,pwd);data=result.data;currentKey=result.key;
-        }
-        currentAlbum=album;album._decryptedData=data;
-        closePwd();
-        if(location.hash!=='#album='+encodeURIComponent(album.id)) setHash('#album='+encodeURIComponent(album.id));
-        renderEncryptedDetailView(album,data,parts&&!!parts.images,parts);
+        var data=album._decryptedData||{images:album.images||[],desc:album.desc||'',tags:album.tags||[],date:album.date||'',location:album.location||'',cover:album.cover||'',title:album.title||'无标题'};
+        var r=await decryptRawPart(parts[part],pwd),val=r.text;
+        if(part==='images'){ data.images=JSON.parse(val); currentKey=r.key; }
+        else if(part==='meta'){ var m=JSON.parse(val); data.desc=m.desc||'';data.tags=m.tags||[];data.date=m.date||'';data.location=m.location||''; }
+        else if(part==='cover') data.cover=val;
+        else if(part==='title') data.title=val;
+        album._decryptedData=data;
+        delete parts[part];
+        row.classList.add('unlocked');row.querySelector('.pwd-row-badge').textContent='已解锁';
+        btn.textContent='已解锁';input.disabled=true;
         renderGrid();
-        showToast('解锁成功','fa-check-circle');
-      }catch(e){ console.error('解密失败',e); pwdError.textContent='密码错误，解不开'; pwdInput.classList.add('error'); pwdBox.classList.remove('shake'); void pwdBox.offsetWidth; pwdBox.classList.add('shake'); }
-      finally{ pwdConfirm.disabled=false; pwdConfirm.textContent='解锁'; }
+        var remain=Object.keys(parts);
+        if(!remain.length){
+          delete album._pendingParts;
+          currentAlbum=album;closePwd();
+          if(location.hash!=='#album='+encodeURIComponent(album.id)) setHash('#album='+encodeURIComponent(album.id));
+          renderEncryptedDetailView(album,data,!!album.encParts&&!!album.encParts.images,album.encParts);
+          showToast('解锁成功','fa-check-circle');
+        }
+      }catch(e){
+        console.error('解密失败',e);msg.textContent='密码错误';input.classList.add('error');
+        pwdBox.classList.remove('shake');void pwdBox.offsetWidth;pwdBox.classList.add('shake');
+        btn.disabled=false;btn.textContent='解锁';
+      }
     }
     function renderDetailView(album){ var meta='<span><i class="fas fa-user"></i> '+escapeHtml(album.user||'ks')+'</span>'; if(album.date) meta+='<span><i class="fas fa-calendar"></i> '+escapeHtml(album.date)+'</span>'; if(album.location) meta+='<span><i class="fas fa-location-dot"></i> '+escapeHtml(album.location)+'</span>'; meta+='<span><i class="fas fa-image"></i> '+album.images.length+' 张</span>'; var dh=album.desc?renderMd(album.desc):'',th=''; if(album.tags&&album.tags.length>0){ th='<div class="detail-tags">'; album.tags.forEach(function(tag){ th+='<span class="detail-tag" data-tag="'+escapeHtml(tag)+'"><i class="fas fa-tag"></i> '+escapeHtml(tag)+'</span>'; }); th+='</div>'; } buildDetailPage(album.title||'无标题',dh+th,meta,album.images,false); }
     function renderEncryptedDetailView(album,data,imagesEncrypted,parts){
@@ -876,8 +882,8 @@ body.dark .detail-tag:hover{background:rgba(136,204,255,.20)}
     function handleRoute(){ if(isNavigating) return; var match=location.hash.match(/^#album=([^&]+)/); if(match){ var id=decodeURIComponent(match[1]),album=allAlbums.find(function(a){ return a.id===id; }); if(album&&!album.encrypted){ currentAlbum=album; renderDetailView(album); return; } if(album&&album.encrypted){ pendingAlbum=album; pwdSub.textContent='「'+(album.title||'相册')+'」需要密码'; openPwd(); return; } } if(detailView.classList.contains('active')){ detailView.classList.remove('active'); listView.classList.remove('hidden'); currentAlbum=null; currentKey=null; photoGrid.innerHTML=''; revokeDetailBlobs(); document.body.classList.remove('detail-active'); document.body.classList.remove('hide-top-back'); pendingRestoreScroll=true; restoreListScroll(); updateScrollUI(); } }
     detailBack.addEventListener('click',closeDetail);
     pwdCancel.addEventListener('click',closePwd);
-    pwdConfirm.addEventListener('click',tryUnlock);
-    pwdInput.addEventListener('keydown',function(e){ if(e.key==='Enter') tryUnlock(); if(e.key==='Escape') closePwd(); });
+    pwdRows.addEventListener('click',function(e){ var b=e.target.closest('.pwd-row-btn'); if(b)unlockOne(b.dataset.part); });
+    pwdRows.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('pwd-row-input'))unlockOne(e.target.dataset.part); });
     pwdOverlay.addEventListener('click',function(e){ if(e.target===pwdOverlay) closePwd(); });
     clearBtn.addEventListener('click',function(){ searchInput.value=''; searchBar.classList.remove('has-value'); applyFilter(''); searchInput.focus(); });
     var searchTimer=null;

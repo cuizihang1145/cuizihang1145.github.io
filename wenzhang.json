@@ -156,10 +156,11 @@
         "v": 1,
         "alg": "AES-GCM",
         "iter": 250000,
-        "salt": "SjIDUvsWIZD5NjEE/G4+JQ==",
-        "iv": "HvDVT3Tfb6sbil6V",
-        "payload": "CiheiVHorc0bbPQT+lB8aLRHlnP98/CgabBAJsu0hHE7AYkMq1OlAKiQ"
-      }
+        "salt": "K7smaXDptN04iam+3FaISA==",
+        "iv": "gAkTLtlGVALSp8Rx",
+        "payload": "6HrvkYIdizGWWP7If9fCkCospsk8H209HoEr3pLJz7EHaNWA3CDOE9gT"
+      },
+      "cover": "https://s41.ax1x.com/2026/09/13/pnm9b0U.png"
     }
   ]
 }
